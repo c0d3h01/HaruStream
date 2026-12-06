@@ -1,5 +1,6 @@
 'use client';
 
+import { Bookmark } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, ViewTransition } from 'react';
 import { buttonClassName } from '@/components/ui/button';
@@ -43,7 +44,7 @@ export function LibraryView() {
   ]);
   if (!mounted) {
     return (
-      <section className="content-gutter pt-8 sm:pt-12 lg:pt-16" aria-hidden="true">
+      <section className="content-gutter pt-4 sm:pt-6" aria-hidden="true">
         <div className="animate-pulse bg-muted text-transparent select-none h-36 rounded-xl" />
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
           {Array.from({ length: 6 }, (_, i) => (
@@ -58,13 +59,10 @@ export function LibraryView() {
     );
   }
   return (
-    <section className="content-gutter pt-8 sm:pt-12 lg:pt-16">
-      <div className="border-b border-border pb-8">
-        <p className="font-mono text-xs font-medium tracking-[0.22em] text-muted-foreground uppercase">
-          {'Your library'}
-        </p>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <h1 className="font-heading text-4xl tracking-[-0.01em]">{'My list'}</h1>
+    <section className="content-gutter pt-4 sm:pt-6">
+      <div className="page-intro">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <h1>My list</h1>
           <p className="pb-1 font-mono text-xs text-muted-foreground tabular-nums">
             {`${items.length} saved titles on this device`}
           </p>
@@ -90,10 +88,11 @@ export function LibraryView() {
         </div>
       ) : (
         <ViewTransition enter="fade-in" exit="fade-out" default="none">
-          <div className="rounded-xl border border-border bg-card p-12 text-center sm:p-14 mt-8">
-            <p className="font-heading text-2xl leading-tight tracking-[-0.01em]">
-              {'Your list is empty'}
-            </p>
+          <div className="state-panel mt-5 text-center">
+            <span className="discovery-icon mx-auto mb-4">
+              <Bookmark size={21} aria-hidden="true" />
+            </span>
+            <h2 className="font-heading text-3xl">Your list is empty</h2>
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
               {'Save a title from its detail page to see it here.'}
             </p>

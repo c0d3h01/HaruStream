@@ -22,9 +22,9 @@ function TitleHeaderInner({ item, canPlay, loadingSources, onPlay }: TitleHeader
   const posterAlt = useMemo(() => `${item.displayTitle} poster`, [item.displayTitle]);
 
   return (
-    <section aria-labelledby="title-heading">
+    <section className="detail-stage p-4 sm:p-8" aria-labelledby="title-heading">
       <div className="flex gap-4 sm:gap-6">
-        <div className="relative aspect-2/3 w-28 shrink-0 overflow-hidden rounded-lg border border-border bg-muted sm:w-36 lg:w-44">
+        <div className="poster-frame relative aspect-2/3 w-22 sm:w-32 shrink-0 overflow-hidden rounded-lg border border-border bg-muted lg:w-44">
           {item.posterUrl ? (
             <ViewTransition
               name={posterTransitionName(item.providerId, item.ref)}
@@ -56,7 +56,7 @@ function TitleHeaderInner({ item, canPlay, loadingSources, onPlay }: TitleHeader
           </p>
           <h1
             id="title-heading"
-            className="mt-1.5 font-heading text-3xl tracking-[-0.01em] text-balance sm:text-4xl"
+            className="mt-1.5 font-heading text-3xl tracking-[-0.055em] text-balance sm:text-5xl"
           >
             {item.displayTitle}
           </h1>

@@ -1,5 +1,6 @@
 import { Suspense, ViewTransition } from 'react';
 import { ContinueWatchingRail } from '@/components/home/ContinueWatchingRail';
+import { DiscoveryCover, DiscoveryLinks } from '@/components/home/Discovery';
 import { Shell } from '@/components/layout/Shell';
 import { type HeroSlide, TmdbHero } from '@/components/tmdb/TmdbHero';
 import { TmdbRails, type TmdbSection } from '@/components/tmdb/TmdbRails';
@@ -29,7 +30,6 @@ async function HomeRails() {
   const sections: TmdbSection[] = [
     {
       key: 'trending-movies',
-      eyebrow: 'Trending now',
       heading: 'Trending movies',
       items: trendingMovies.slice(0, 14),
     },
@@ -62,39 +62,41 @@ export default async function Home() {
     );
     slides = top.map((card, i) => ({ card, detail: details[i] ?? null }));
   } catch (error) {
-    if (asAppError(error).code === 'CONFIG') {
-      return (
-        <Shell>
-          <DirectionalTransition>
-            <ConfigNotice />
-          </DirectionalTransition>
-        </Shell>
-      );
-    }
-    throw error;
+    if (asAppError(error).code !== 'CONFIG') throw error;
   }
+
+  const hasCatalog = slides.length > 0;
 
   return (
     <Shell>
       <DirectionalTransition>
         <div>
-          {slides.length > 0 ? <TmdbHero slides={slides} /> : null}
-          <div className="content-gutter">
+          <div className="content-gutter pt-4 sm:pt-6">
+            <DiscoveryCover catalogAvailable={hasCatalog} />
+            <DiscoveryLinks />
             <ContinueWatchingRail />
-          </div>
-          <Suspense
-            fallback={
-              <ViewTransition exit="slide-down" default="none">
-                <HomeRailsSkeleton />
-              </ViewTransition>
-            }
-          >
-            <ViewTransition enter="slide-up" default="none">
-              <div className="content-gutter">
-                <HomeRails />
+            {!hasCatalog ? <ConfigNotice compact /> : null}
+            {hasCatalog ? (
+              <div id="featured" className="mt-12 scroll-mt-24 sm:mt-16">
+                <TmdbHero slides={slides} />
               </div>
-            </ViewTransition>
-          </Suspense>
+            ) : null}
+          </div>
+          {hasCatalog ? (
+            <Suspense
+              fallback={
+                <ViewTransition exit="slide-down" default="none">
+                  <HomeRailsSkeleton />
+                </ViewTransition>
+              }
+            >
+              <ViewTransition enter="slide-up" default="none">
+                <div className="content-gutter">
+                  <HomeRails />
+                </div>
+              </ViewTransition>
+            </Suspense>
+          ) : null}
         </div>
       </DirectionalTransition>
     </Shell>

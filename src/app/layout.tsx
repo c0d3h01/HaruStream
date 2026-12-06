@@ -1,20 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Anton, Geist } from 'next/font/google';
+import { Geist } from 'next/font/google';
 import { preconnect } from 'react-dom';
 import './globals.css';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
   subsets: ['latin'],
-});
-
-/* Encode-cover display face — heroes, page + section headings only. Anton is
-   single-weight condensed caps: the fansub release-cover voice. */
-const AntonFont = Anton({
-  weight: '400',
-  subsets: ['latin'],
-  variable: '--font-anton',
-  display: 'swap',
 });
 
 export const metadata: Metadata = {
@@ -66,7 +57,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
   viewportFit: 'cover',
   colorScheme: 'dark',
-  themeColor: '#0b0c0f',
+  themeColor: '#110e17',
 };
 
 export default async function RootLayout({
@@ -81,11 +72,7 @@ export default async function RootLayout({
   }
 
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${AntonFont.variable} font-sans`}
-    >
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} font-sans`}>
       <body className="antialiased">{children}</body>
     </html>
   );

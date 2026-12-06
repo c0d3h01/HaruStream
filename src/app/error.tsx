@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { Shell } from '@/components/layout/Shell';
 import { Button } from '@/components/ui/button';
 
 export default function GlobalError({
@@ -24,21 +25,16 @@ export default function GlobalError({
     }
   }, [error]);
   return (
-    <main className="grid min-h-dvh place-items-center bg-background px-6 text-center text-foreground">
-      <div>
-        <p className="font-mono text-xs font-medium tracking-[0.22em] text-muted-foreground uppercase">
-          {'Something went wrong'}
-        </p>
-        <h1 className="mt-2 font-heading text-4xl tracking-[-0.03em]">
-          {'We hit an unexpected error'}
-        </h1>
-        <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
-          {error.message || 'Try again — the next render may succeed.'}
-        </p>
-        <div className="mt-6">
-          <Button onClick={reset}>{'Try again'}</Button>
-        </div>
+    <Shell>
+      <div className="content-gutter pt-4 sm:pt-6">
+        <section className="page-intro">
+          <h1>Something went wrong</h1>
+          <p className="mt-4 text-muted-foreground">Try loading the page again.</p>
+          <Button className="mt-6" onClick={reset}>
+            Try again
+          </Button>
+        </section>
       </div>
-    </main>
+    </Shell>
   );
 }

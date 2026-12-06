@@ -21,11 +21,10 @@ export function SourceSelector({
   onClose,
 }: SourceSelectorProps) {
   return (
-    <div
-      className={`fixed inset-y-0 right-0 z-drawer flex w-[min(22rem,85vw)] flex-col rounded-l-xl border border-r-0 border-border bg-card shadow-[0_24px_64px_-16px_rgba(23,23,26,0.25)] transition-transform duration-300 ease-out ${
+    <section
+      className={`fixed inset-y-0 right-0 z-[105] flex w-[min(22rem,85vw)] flex-col rounded-l-xl border border-r-0 border-border bg-card shadow-[0_24px_64px_-16px_rgba(23,23,26,0.25)] transition-transform duration-300 ease-out motion-reduce:transition-none ${
         open ? 'translate-x-0' : 'pointer-events-none translate-x-full'
       }`}
-      role="listbox"
       aria-label={'Source'}
       aria-hidden={!open}
       inert={!open}
@@ -35,8 +34,8 @@ export function SourceSelector({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label={'Close'}
+          className="touch-target grid place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          aria-label={'Close sources'}
           tabIndex={open ? undefined : -1}
         >
           <X size={18} />
@@ -51,8 +50,7 @@ export function SourceSelector({
             <button
               key={key}
               type="button"
-              role="option"
-              aria-selected={isActive}
+              aria-pressed={isActive}
               onClick={() => onSelect(variant.variantId)}
               tabIndex={open ? undefined : -1}
               className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
@@ -90,6 +88,6 @@ export function SourceSelector({
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

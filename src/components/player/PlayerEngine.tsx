@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { StreamVariant } from '@/lib/streaming/types';
 import type { Episode, Media } from '@/types/media';
 import { Controls } from './Controls';
@@ -29,6 +29,7 @@ export interface PlayerEngineProps {
   sourcesOpen: boolean;
   onRetry: () => void;
   onClose?: () => void;
+  children?: ReactNode;
 }
 
 const STALL_HINT_MS = 8000;
@@ -52,6 +53,7 @@ export function PlayerEngine({
   sourcesOpen,
   onRetry,
   onClose,
+  children,
 }: PlayerEngineProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -171,7 +173,7 @@ export function PlayerEngine({
       ) : null}
 
       {stalledTooLong ? (
-        <div className="absolute inset-x-0 bottom-24 z-scrubber flex justify-center px-4">
+        <div className="absolute inset-x-0 bottom-36 z-scrubber md:bottom-24 flex justify-center px-4">
           <button
             type="button"
             onClick={onToggleSources}
@@ -183,7 +185,7 @@ export function PlayerEngine({
       ) : null}
 
       {activeSkip ? (
-        <div className="absolute inset-x-0 bottom-24 z-scrubber flex justify-end px-4">
+        <div className="absolute inset-x-0 bottom-36 z-scrubber md:bottom-24 flex justify-end px-4">
           <button
             type="button"
             onClick={() => {
@@ -219,6 +221,13 @@ export function PlayerEngine({
         </button>
       ) : null}
 
+      <div className="video-chrome pointer-events-none absolute top-[max(1rem,env(safe-area-inset-top))] right-4 left-16 z-chrome w-fit max-w-[calc(100%-5rem)] rounded-xl px-4 py-2 text-white">
+        <p className="truncate text-sm font-semibold">{item.displayTitle}</p>
+        {item.kind === 'series' ? (
+          <p className="truncate text-xs text-white/70">{activeEpisode.title}</p>
+        ) : null}
+      </div>
+
       <Controls
         videoRef={videoRef}
         viewportRef={viewportRef}
@@ -234,6 +243,7 @@ export function PlayerEngine({
         episodesOpen={episodesOpen}
         sourcesOpen={sourcesOpen}
       />
+      {children}
     </div>
   );
 }

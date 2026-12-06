@@ -1,11 +1,19 @@
+import { Shell } from '@/components/layout/Shell';
+
 export default function Loading() {
   return (
-    <div aria-hidden="true">
-      <div className="h-14 sm:h-16" />
-      <div className="min-h-[92svh] rounded-lg border border-border bg-card" />
-      <div className="content-gutter mt-10">
-        <div className="h-64 rounded-lg border border-border bg-card" />
+    <Shell>
+      <div className="content-gutter pt-4 sm:pt-6" role="status">
+        <span className="sr-only">Loading page</span>
+        <div
+          className="detail-stage min-h-[20rem] p-6 motion-safe:animate-pulse sm:p-12"
+          aria-hidden="true"
+        >
+          <div className="mt-14 h-10 max-w-xs rounded-full bg-muted" />
+          <div className="mt-5 h-4 max-w-sm rounded-full bg-muted" />
+          <div className="mt-3 h-4 max-w-[14rem] rounded-full bg-muted" />
+        </div>
       </div>
-    </div>
+    </Shell>
   );
 }

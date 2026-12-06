@@ -58,8 +58,8 @@ export function TmdbDetail({ detail, collectionParts = [] }: TmdbDetailProps) {
 
       <section
         className={cn(
-          'hero-root relative w-full overflow-hidden',
-          detail.backdropPath && 'flex min-h-[68svh]',
+          'detail-stage relative mx-auto w-[calc(100%-2.5rem)] max-w-[1390px] overflow-hidden',
+          detail.backdropPath && 'flex min-h-[30rem] sm:min-h-[36rem]',
         )}
         aria-labelledby="title-heading"
       >
@@ -79,7 +79,7 @@ export function TmdbDetail({ detail, collectionParts = [] }: TmdbDetailProps) {
 
         <div
           className={cn(
-            'hero-inner relative mx-auto w-full max-w-[1600px] px-5 pt-14 pb-40 sm:px-10 sm:pt-20 sm:pb-48 lg:px-16',
+            'relative mx-auto w-full px-5 py-10 sm:px-10 sm:py-14 lg:px-14',
             detail.backdropPath && 'mt-auto',
           )}
         >
@@ -168,10 +168,10 @@ export function TmdbDetail({ detail, collectionParts = [] }: TmdbDetailProps) {
 
       <div className="content-gutter">
         {hasFacts || detail.collection || studioLogos.length > 0 ? (
-          <div className="relative z-10 -mt-28 w-full rounded-xl border border-border bg-card p-5 sm:p-6">
+          <div className="state-panel mt-5 w-full p-5 sm:p-6">
             <aside aria-label={`${detail.title} facts`}>
               {coreFacts.length > 0 ? (
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-5">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">
                   {coreFacts.map((fact) => (
                     <div key={fact.label} className="min-w-0">
                       <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">

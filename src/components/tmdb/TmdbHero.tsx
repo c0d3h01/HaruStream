@@ -3,7 +3,7 @@
 import { Calendar, Check, Plus, Star } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { buttonClassName } from '@/components/ui/button';
 import { imgUrl } from '@/lib/media';
 import { tmdbPath } from '@/lib/routes';
@@ -26,31 +26,11 @@ interface TmdbHeroProps {
   slides: HeroSlide[];
 }
 
-const ROTATE_MS = 8000;
-
 export function TmdbHero({ slides }: TmdbHeroProps) {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduceMotion(mq.matches);
-    const onChange = (event: MediaQueryListEvent) => setReduceMotion(event.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
   const count = slides.length;
-  const safeIndex = count === 0 ? 0 : Math.min(index, count - 1);
-  const active = slides[safeIndex] as HeroSlide | undefined;
-
-  useEffect(() => {
-    if (count < 2 || paused || reduceMotion) return;
-    const id = window.setInterval(() => {
-      if (!document.hidden) setIndex((i) => (i + 1) % count);
-    }, ROTATE_MS);
-    return () => window.clearInterval(id);
-  }, [count, paused, reduceMotion]);
+  const safeIndex = Math.min(index, count - 1);
+  const active = slides[safeIndex];
 
   if (!active) return null;
 
@@ -58,32 +38,10 @@ export function TmdbHero({ slides }: TmdbHeroProps) {
 
   return (
     <section
-      className="hero-root relative w-full overflow-hidden bg-background min-h-[92svh] sm:min-h-[94svh]"
+      className="detail-stage relative isolate grid w-full overflow-hidden"
       aria-roledescription="carousel"
       aria-labelledby={headingId}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
     >
-      {active.card.backdropPath ? (
-        <div
-          key={headingId}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-        >
-          <Image
-            src={imgUrl(tmdbImageUrl(active.card.backdropPath, 'w780') ?? active.card.backdropPath)}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="scale-125 object-cover opacity-40 blur-[90px] saturate-[1.3]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-transparent to-background" />
-        </div>
-      ) : null}
-
       {slides.map((slide, i) => (
         <HeroSlideView
           key={`${slide.card.kind}:${slide.card.tmdbId}`}
@@ -94,8 +52,8 @@ export function TmdbHero({ slides }: TmdbHeroProps) {
         />
       ))}
 
-      {count > 1 && !reduceMotion ? (
-        <div className="absolute right-5 bottom-8 z-10 flex items-center gap-1 sm:right-10 lg:right-16">
+      {count > 1 ? (
+        <div className="relative z-10 col-start-1 row-start-2 flex justify-end gap-1 px-5 pb-3 sm:px-8">
           {slides.map((slide, i) => {
             const selected = i === safeIndex;
             return (
@@ -140,7 +98,7 @@ function HeroSlideView({
     <div
       data-active={active}
       className={cn(
-        'hero-slide absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none',
+        'hero-slide relative col-start-1 row-start-1 transition-opacity duration-700 motion-reduce:transition-none',
         active ? 'z-page opacity-100' : 'pointer-events-none z-0 opacity-0',
       )}
       aria-hidden={!active}
@@ -159,7 +117,7 @@ function HeroSlideView({
         ) : null}
       </div>
 
-      <div className="hero-inner relative mx-auto flex min-h-[92svh] w-full max-w-[1600px] items-end px-5 pb-24 sm:min-h-[94svh] sm:px-10 sm:pb-28 lg:px-16">
+      <div className="hero-inner relative flex min-h-[24rem] w-full items-end px-5 pt-20 pb-6 sm:min-h-[31rem] sm:px-10 sm:pb-10 lg:px-14">
         <div className="hero-content max-w-2xl [text-shadow:0_1px_12px_rgba(0,0,0,0.65)]">
           <HeroEyebrow />
           {detail?.logoPath ? (
@@ -179,7 +137,7 @@ function HeroSlideView({
             className={
               detail?.logoPath
                 ? 'sr-only'
-                : 'mt-3 max-w-3xl font-heading text-5xl leading-[0.95] tracking-[-0.01em] text-balance sm:text-7xl lg:text-8xl'
+                : 'mt-3 max-w-3xl font-heading text-4xl leading-[0.95] tracking-[-0.055em] text-balance sm:text-6xl'
             }
           >
             {card.title}
@@ -204,7 +162,7 @@ function HeroSlideView({
           </div>
 
           {(detail?.overview || card.overview) && (
-            <p className="hero-sub mt-4 line-clamp-3 max-w-[36rem] text-base leading-7 text-muted-foreground sm:text-lg">
+            <p className="hero-sub mt-4 line-clamp-3 max-w-[36rem] text-sm leading-6 text-foreground/85 sm:text-base">
               {detail?.overview || card.overview}
             </p>
           )}
@@ -260,7 +218,7 @@ function HeroSaveButton({ card }: { card: TmdbCard }) {
 function HeroEyebrow() {
   return (
     <p className="hero-eyebrow mb-5 inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.22em] text-muted-foreground uppercase">
-      <span className="size-1.5 animate-pulse rounded-full bg-primary" aria-hidden="true" />
+      <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
       {'Trending this week'}
     </p>
   );

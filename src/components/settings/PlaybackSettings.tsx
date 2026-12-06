@@ -5,26 +5,36 @@ type PlaybackSettingsProps = {
 
 export function PlaybackSettings({ autoAdvance, onAutoAdvanceChange }: PlaybackSettingsProps) {
   return (
-    <div className="border-b border-border pb-6">
-      <p className="pt-7 font-mono text-xs font-medium tracking-[0.22em] text-muted-foreground uppercase">
-        {'Playback'}
-      </p>
-      <label className="mt-3 flex cursor-pointer items-start justify-between gap-6">
+    <section className="state-panel mt-5" aria-labelledby="playback-heading">
+      <h2 id="playback-heading" className="font-heading text-3xl">
+        Playback
+      </h2>
+      <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-border bg-background p-4">
         <span className="min-w-0">
           <span className="text-sm font-medium">{'Auto-play next episode'}</span>
           <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-            {
-              'When an episode finishes, the next one starts playing right away — no need to tap anything.'
-            }
+            {'Start the next episode automatically when this one ends.'}
           </span>
         </span>
-        <input
-          type="checkbox"
-          checked={autoAdvance}
-          onChange={(event) => onAutoAdvanceChange(event.target.checked)}
-          className="mt-0.5 size-4 shrink-0 accent-primary"
-        />
+        <span className="relative shrink-0">
+          <input
+            type="checkbox"
+            role="switch"
+            aria-checked={autoAdvance}
+            checked={autoAdvance}
+            onChange={(event) => onAutoAdvanceChange(event.target.checked)}
+            className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer opacity-0"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none block h-7 w-12 rounded-full border border-input bg-muted transition-colors peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1 left-1 size-5 rounded-full bg-muted-foreground transition-transform peer-checked:translate-x-5 peer-checked:bg-primary-foreground motion-reduce:transition-none"
+          />
+        </span>
       </label>
-    </div>
+    </section>
   );
 }

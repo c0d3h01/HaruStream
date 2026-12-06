@@ -14,7 +14,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PlayerStatus } from './types';
 
 function formatTime(seconds: number): string {
@@ -86,6 +86,20 @@ export function Controls({
   const [volume, setVolume] = useState(1);
   const [fullscreen, setFullscreen] = useState(false);
   const [captionsOn, setCaptionsOn] = useState(true);
+  const subtitleInput = useRef<HTMLInputElement>(null);
+  const uploadedTrack = useRef<HTMLTrackElement | null>(null);
+
+  useEffect(
+    () => () => {
+      const track = uploadedTrack.current;
+      if (track) {
+        URL.revokeObjectURL(track.src);
+        track.remove();
+        uploadedTrack.current = null;
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     const video = videoRef.current;
@@ -115,7 +129,7 @@ export function Controls({
   const seek = useCallback(
     (value: number) => {
       const video = videoRef.current;
-      if (video) video.currentTime = value;
+      if (video && Number.isFinite(video.duration)) video.currentTime = value;
     },
     [videoRef],
   );
@@ -147,8 +161,15 @@ export function Controls({
     if (!video) return;
     const next = !captionsOn;
     setCaptionsOn(next);
-    for (const track of Array.from(video.textTracks)) {
-      track.mode = next && track.kind === 'subtitles' ? 'showing' : 'disabled';
+    const available = Array.from(video.textTracks).filter(
+      (track) => track.kind === 'subtitles' || track.kind === 'captions',
+    );
+    const selected =
+      uploadedTrack.current?.track ??
+      available.find((track) => track.language.startsWith('en')) ??
+      available[0];
+    for (const track of available) {
+      track.mode = next && track === selected ? 'showing' : 'disabled';
     }
   }, [videoRef, captionsOn]);
 
@@ -156,50 +177,52 @@ export function Controls({
     (file: File) => {
       const video = videoRef.current;
       if (!video) return;
-      const url = URL.createObjectURL(file);
+      const previous = uploadedTrack.current;
+      if (previous) {
+        URL.revokeObjectURL(previous.src);
+        previous.remove();
+      }
       const track = document.createElement('track');
       track.kind = 'subtitles';
       track.label = file.name;
-      track.srclang = 'en';
-      track.src = url;
+      track.src = URL.createObjectURL(file);
       video.appendChild(track);
-      track.addEventListener('load', () => {
-        for (const textTrack of Array.from(video.textTracks)) {
-          textTrack.mode =
-            textTrack.kind === 'subtitles' && textTrack.label === file.name
-              ? 'showing'
-              : textTrack.mode;
+      uploadedTrack.current = track;
+      for (const textTrack of Array.from(video.textTracks)) {
+        if (textTrack.kind === 'captions' || textTrack.kind === 'subtitles') {
+          textTrack.mode = textTrack === track.track ? 'showing' : 'disabled';
         }
-      });
+      }
       setCaptionsOn(true);
     },
     [videoRef],
   );
 
+  const seekDuration = Number.isFinite(duration) ? duration : 0;
   const isPlaying = status === 'playing';
 
   return (
     <div className="pointer-events-none absolute inset-0">
-      <div className="video-chrome pointer-events-auto absolute inset-x-0 bottom-0 z-controls flex flex-col gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
+      <div className="player-console video-chrome pointer-events-auto absolute inset-x-0 bottom-0 z-controls flex flex-col gap-2">
         <input
           type="range"
           min={0}
-          max={duration || 0}
+          max={seekDuration}
           step={0.1}
-          value={Math.min(current, duration || 0)}
+          value={Math.min(current, seekDuration)}
           onChange={(event) => seek(Number(event.target.value))}
           aria-label={'Seek'}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/20 accent-white"
+          className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/20 accent-primary"
           style={{
-            backgroundImage: `linear-gradient(to right, white ${((current / (duration || 1)) * 100).toFixed(2)}%, rgba(255,255,255,0.35) ${((buffered / (duration || 1)) * 100).toFixed(2)}%, rgba(255,255,255,0.15) ${((buffered / (duration || 1)) * 100).toFixed(2)}%)`,
+            backgroundImage: `linear-gradient(to right, var(--primary) ${((current / (seekDuration || 1)) * 100).toFixed(2)}%, rgba(255,255,255,0.35) ${((buffered / (seekDuration || 1)) * 100).toFixed(2)}%, rgba(255,255,255,0.15) ${((buffered / (seekDuration || 1)) * 100).toFixed(2)}%)`,
           }}
         />
-        <div className="flex items-center gap-3 text-white">
+        <div className="player-actions text-white">
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
-            className="rounded-full p-2 transition-colors hover:bg-white/10"
+            className="player-button player-play"
           >
             {isPlaying ? (
               <Pause size={20} className="fill-current" />
@@ -208,81 +231,93 @@ export function Controls({
             )}
           </button>
 
-          {hasPrevEpisode ? (
-            <button
-              type="button"
-              onClick={onPrevEpisode}
-              aria-label={'Previous episode'}
-              className="rounded-full p-2 transition-colors hover:bg-white/10"
-            >
-              <ChevronLeft size={18} />
-            </button>
-          ) : null}
-          {hasNextEpisode ? (
-            <button
-              type="button"
-              onClick={onNextEpisode}
-              aria-label={'Next episode'}
-              className="rounded-full p-2 transition-colors hover:bg-white/10"
-            >
-              <ChevronRight size={18} />
-            </button>
-          ) : null}
-
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-label={muted || volume === 0 ? 'Unmute' : 'Mute'}
-            className="rounded-full p-2 transition-colors hover:bg-white/10"
-          >
-            {muted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
-          </button>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={muted ? 0 : volume}
-            onChange={(event) => changeVolume(Number(event.target.value))}
-            aria-label={'Volume'}
-            className="hidden h-1 w-20 cursor-pointer appearance-none rounded-full bg-white/25 accent-white sm:block"
-          />
-
-          <span className="tabular-nums text-xs font-medium text-white/80">
+          <span className="player-time tabular-nums text-xs font-medium text-white/80">
             {formatTime(current)} / {formatTime(duration)}
           </span>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+            className="player-button player-fullscreen"
+          >
+            {fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
+          </button>
+          <div className="player-secondary">
+            {hasPrevEpisode ? (
+              <button
+                type="button"
+                onClick={onPrevEpisode}
+                aria-label={'Previous episode'}
+                className="player-button"
+              >
+                <ChevronLeft size={18} />
+              </button>
+            ) : null}
+            {hasNextEpisode ? (
+              <button
+                type="button"
+                onClick={onNextEpisode}
+                aria-label={'Next episode'}
+                className="player-button"
+              >
+                <ChevronRight size={18} />
+              </button>
+            ) : null}
 
-          <div className="ml-auto flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={muted || volume === 0 ? 'Unmute' : 'Mute'}
+              className="player-button"
+            >
+              {muted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={muted ? 0 : volume}
+              onChange={(event) => changeVolume(Number(event.target.value))}
+              aria-label={'Volume'}
+              className="hidden h-1 w-20 cursor-pointer appearance-none rounded-full bg-white/25 accent-white sm:block"
+            />
+
             <button
               type="button"
               onClick={toggleCaptions}
               aria-pressed={captionsOn}
               aria-label={'Subtitles'}
-              className={`rounded-full p-2 transition-colors hover:bg-white/10 ${captionsOn ? 'text-white' : 'text-white/50'}`}
+              className={`player-button ${captionsOn ? 'text-white' : 'text-white/50'}`}
             >
               <Captions size={18} />
             </button>
-            <label className="hidden cursor-pointer rounded-full p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white sm:block">
-              <span className="sr-only">{'Upload subtitles (.vtt)'}</span>
+            <button
+              type="button"
+              className="player-button"
+              aria-label="Upload subtitles (.vtt)"
+              onClick={() => subtitleInput.current?.click()}
+            >
               <Upload size={18} aria-hidden="true" />
-              <input
-                type="file"
-                accept=".vtt,text/vtt"
-                className="hidden"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) addExternalSubs(file);
-                  event.target.value = '';
-                }}
-              />
-            </label>
+            </button>
+            <input
+              ref={subtitleInput}
+              type="file"
+              accept=".vtt,text/vtt"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) addExternalSubs(file);
+                event.target.value = '';
+              }}
+            />
             {showEpisodesButton ? (
               <button
                 type="button"
                 onClick={onToggleEpisodes}
                 aria-expanded={episodesOpen}
                 aria-label={'Episode'}
-                className={`rounded-full p-2 transition-colors hover:bg-white/10 ${episodesOpen ? 'text-white' : 'text-white/70'}`}
+                className={`player-button ${episodesOpen ? 'text-white' : 'text-white/70'}`}
               >
                 <Layers size={18} />
               </button>
@@ -293,19 +328,11 @@ export function Controls({
                 onClick={onToggleSources}
                 aria-expanded={sourcesOpen}
                 aria-label={'Source'}
-                className={`rounded-full p-2 transition-colors hover:bg-white/10 ${sourcesOpen ? 'text-white' : 'text-white/70'}`}
+                className={`player-button ${sourcesOpen ? 'text-white' : 'text-white/70'}`}
               >
                 <Server size={18} />
               </button>
             ) : null}
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              aria-label={'Fullscreen'}
-              className="rounded-full p-2 transition-colors hover:bg-white/10"
-            >
-              {fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
-            </button>
           </div>
         </div>
       </div>

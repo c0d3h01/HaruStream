@@ -50,14 +50,14 @@ export function WatchExperience({
   if (session.loading && !session.variant) {
     return (
       <div
-        className="fixed inset-0 z-50 grid place-items-center bg-black text-sm text-white/80"
+        className="fixed inset-0 z-50 grid place-items-center bg-background text-sm text-foreground"
         role="status"
         aria-live="polite"
         aria-busy="true"
       >
         <div className="flex flex-col items-center gap-4">
           <div
-            className="size-10 animate-spin rounded-full border-2 border-white/20 border-t-white sm:size-12"
+            className="size-10 animate-spin rounded-full border-2 border-border border-t-primary sm:size-12"
             aria-hidden="true"
           />
           <span>{'Finding a playable source…'}</span>
@@ -68,11 +68,11 @@ export function WatchExperience({
   if (!session.variant && (session.error ?? !session.loading)) {
     return (
       <div
-        className="fixed inset-0 z-50 grid place-items-center bg-black px-6 text-center text-white"
+        className="fixed inset-0 z-50 grid place-items-center bg-background px-6 text-center text-foreground"
         role="alert"
       >
-        <div>
-          <p className="text-lg font-semibold">{'Playback unavailable'}</p>
+        <div className="state-panel">
+          <p className="font-heading text-3xl">{'Playback unavailable'}</p>
           <p className="mt-2 text-sm text-white/70">
             {session.error ?? 'Playback could not load.'}
           </p>
@@ -80,7 +80,7 @@ export function WatchExperience({
             <button
               type="button"
               onClick={session.retry}
-              className="touch-target rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black transition-transform duration-150 hover:scale-[1.03] active:scale-95"
+              className="touch-target rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-transform duration-150 hover:scale-[1.03] active:scale-95"
             >
               {'Try again'}
             </button>
@@ -105,30 +105,29 @@ export function WatchExperience({
   const hasNextEpisode = episodeIndex >= 0 && episodeIndex < session.episodes.length - 1;
 
   return (
-    <>
-      <PlayerEngine
-        item={item}
-        activeEpisode={session.activeEpisode}
-        variant={session.variant}
-        allVariantsCount={session.allVariants.length}
-        hasPrevEpisode={hasPrevEpisode}
-        hasNextEpisode={hasNextEpisode}
-        progress={session.progress}
-        onVariantFailed={session.variantFailed}
-        onEnded={session.ended}
-        onPrevEpisode={() => {
-          if (hasPrevEpisode) session.selectEpisode(session.episodes[episodeIndex - 1]);
-        }}
-        onNextEpisode={() => {
-          if (hasNextEpisode) session.selectEpisode(session.episodes[episodeIndex + 1]);
-        }}
-        onToggleEpisodes={() => setPanel(panel === 'episodes' ? null : 'episodes')}
-        onToggleSources={() => setPanel(panel === 'sources' ? null : 'sources')}
-        episodesOpen={panel === 'episodes'}
-        sourcesOpen={panel === 'sources'}
-        onRetry={session.retry}
-        onClose={() => router.back()}
-      />
+    <PlayerEngine
+      item={item}
+      activeEpisode={session.activeEpisode}
+      variant={session.variant}
+      allVariantsCount={session.allVariants.length}
+      hasPrevEpisode={hasPrevEpisode}
+      hasNextEpisode={hasNextEpisode}
+      progress={session.progress}
+      onVariantFailed={session.variantFailed}
+      onEnded={session.ended}
+      onPrevEpisode={() => {
+        if (hasPrevEpisode) session.selectEpisode(session.episodes[episodeIndex - 1]);
+      }}
+      onNextEpisode={() => {
+        if (hasNextEpisode) session.selectEpisode(session.episodes[episodeIndex + 1]);
+      }}
+      onToggleEpisodes={() => setPanel(panel === 'episodes' ? null : 'episodes')}
+      onToggleSources={() => setPanel(panel === 'sources' ? null : 'sources')}
+      episodesOpen={panel === 'episodes'}
+      sourcesOpen={panel === 'sources'}
+      onRetry={session.retry}
+      onClose={() => router.back()}
+    >
       <EpisodeSelector
         open={panel === 'episodes'}
         episodes={session.episodes}
@@ -150,6 +149,6 @@ export function WatchExperience({
         }}
         onClose={() => setPanel(null)}
       />
-    </>
+    </PlayerEngine>
   );
 }

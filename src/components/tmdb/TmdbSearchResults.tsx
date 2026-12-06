@@ -50,7 +50,7 @@ export function TmdbSearchResults({ query, cards }: TmdbSearchResultsProps) {
         </div>
       ) : (
         <ViewTransition enter="fade-in" exit="fade-out" default="none">
-          <div className="rounded-xl border border-border bg-card p-12 text-center sm:p-14">
+          <div className="state-panel text-center">
             <p className="font-heading text-2xl leading-tight tracking-[-0.01em]">
               {'No titles found'}
             </p>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
@@ -43,7 +43,7 @@ export function SearchBox({ initialQuery }: { initialQuery: string }) {
           event.preventDefault();
           applyQuery(query.trim());
         }}
-        className="relative"
+        className="relative flex items-center gap-2 rounded-2xl border border-input bg-background pr-2 focus-within:border-ring"
       >
         <label htmlFor="title-search" className="sr-only">
           {'Search movies and series'}
@@ -68,11 +68,18 @@ export function SearchBox({ initialQuery }: { initialQuery: string }) {
             type="button"
             onClick={() => applyQuery('')}
             aria-label={'Clear search'}
-            className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-all duration-150 hover:bg-muted hover:text-foreground active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-all duration-150 hover:bg-muted hover:text-foreground active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
         ) : null}
+        <button
+          type="submit"
+          aria-label="Submit search"
+          className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          <ArrowRight size={18} aria-hidden="true" />
+        </button>
       </form>
     </search>
   );

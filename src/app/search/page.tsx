@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Suspense, ViewTransition } from 'react';
 import { Shell } from '@/components/layout/Shell';
 import { SearchBox } from '@/components/search/SearchBox';
@@ -45,18 +46,26 @@ export default async function SearchPage({ searchParams }: Props) {
     <Shell>
       <DirectionalTransition>
         <div>
-          <section className="content-gutter pt-10 sm:pt-16 lg:pt-20">
-            <p className="font-mono text-xs font-medium tracking-[0.22em] text-muted-foreground uppercase">
-              {'Search'}
-            </p>
-            <h1 className="mt-3 max-w-3xl font-heading text-5xl leading-[0.95] tracking-[-0.01em] text-balance sm:text-6xl">
-              {'What do you want to watch?'}
-            </h1>
-            <p className="mt-4 text-sm leading-6 text-muted-foreground">
-              {'Results update as you type. Copy the URL to share.'}
-            </p>
-            <div className="mt-8">
-              <SearchBox initialQuery={query} />
+          <section className="content-gutter pt-4 sm:pt-6">
+            <div className="page-intro">
+              <h1>Search the catalog</h1>
+              <div className="mt-6 max-w-2xl">
+                <SearchBox initialQuery={query} />
+              </div>
+              {!query ? (
+                <ul className="mt-5 flex flex-wrap gap-2" aria-label="Suggested searches">
+                  {['Inception', 'Naruto', 'The Bear'].map((title) => (
+                    <li key={title}>
+                      <Link
+                        href={`/search?q=${encodeURIComponent(title)}`}
+                        className="inline-flex min-h-10 items-center rounded-full border border-border bg-background px-4 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                      >
+                        {title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
           </section>
           <Suspense

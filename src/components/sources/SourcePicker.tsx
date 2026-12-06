@@ -1,8 +1,8 @@
 'use client';
 
-import { Play, RotateCcw } from 'lucide-react';
+import { Play, RotateCcw, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { watchHref } from '@/lib/routes';
 import type { ScoredCandidate } from '@/services/resolve';
@@ -68,23 +68,18 @@ export function SourcePicker({
   const router = useRouter();
   const { state, load } = useResolveCandidates(kind, tmdbId, title, originalTitle, year);
   const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const dialogId = useId();
+  const headingId = useId();
 
   useEffect(() => {
     if (presentation === 'inline') load();
   }, [presentation, load]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, close]);
-
   const play = useCallback(
     (candidate: ScoredCandidate) => {
+      dialog.current?.close();
       router.push(
         `${watchHref(candidate.providerId, candidate.ref)}?tmdbKind=${kind}&tmdbId=${tmdbId}`,
         { transitionTypes: ['nav-forward'] },
@@ -106,31 +101,62 @@ export function SourcePicker({
     );
   }
 
-  const dialogId = `source-picker-${kind}-${tmdbId}`;
   return (
-    <div className="relative">
+    <>
       <Button
+        ref={trigger}
         aria-expanded={open}
-        aria-controls={open ? dialogId : undefined}
+        aria-controls={dialogId}
         aria-haspopup="dialog"
         onClick={() => {
-          setOpen((current) => !current);
+          dialog.current?.showModal();
+          setOpen(true);
           load();
         }}
-        onMouseEnter={load}
-        onFocus={load}
-        className={`h-12 gap-2.5 rounded-lg bg-primary px-6 text-[0.95rem] font-semibold text-primary-foreground transition-all duration-300 active:scale-[0.98] ${className ?? ''}`}
+        className={`h-12 gap-2.5 px-6 text-[0.95rem] ${className ?? ''}`}
       >
         <Play className="size-4 fill-current" aria-hidden="true" />
-        {'Watch'}
+        Watch
       </Button>
-      {open ? (
-        <div
-          id={dialogId}
-          role="dialog"
-          aria-label={'Choose a source'}
-          className="absolute left-0 top-2 z-50 w-[min(22rem,calc(100vw-2.5rem))] max-w-[calc(100vw-2.5rem)] rounded-xl border border-border bg-card p-2 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.18)] outline-none"
-        >
+      <dialog
+        id={dialogId}
+        ref={dialog}
+        aria-labelledby={headingId}
+        className="source-dialog"
+        onClose={() => {
+          setOpen(false);
+          trigger.current?.focus();
+        }}
+        onPointerDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          if (
+            event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom
+          ) {
+            event.currentTarget.close();
+          }
+        }}
+      >
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div>
+            <h2 id={headingId} className="font-heading text-3xl">
+              Choose a source
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">{title}</p>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Close source picker"
+            onClick={() => dialog.current?.close()}
+          >
+            <X size={20} aria-hidden="true" />
+          </Button>
+        </div>
+        {open ? (
           <ResolveBody
             state={state}
             onRetry={load}
@@ -139,9 +165,9 @@ export function SourcePicker({
             fallbackPosterUrl={fallbackPosterUrl}
             onPlay={play}
           />
-        </div>
-      ) : null}
-    </div>
+        ) : null}
+      </dialog>
+    </>
   );
 }
 

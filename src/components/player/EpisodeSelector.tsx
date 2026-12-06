@@ -28,11 +28,10 @@ export function EpisodeSelector({
   }, [open]);
 
   return (
-    <div
-      className={`fixed inset-y-0 right-0 z-drawer flex w-[min(22rem,85vw)] flex-col rounded-l-xl border border-r-0 border-border bg-card shadow-[0_24px_64px_-16px_rgba(23,23,26,0.25)] transition-transform duration-300 ease-out ${
+    <section
+      className={`fixed inset-y-0 right-0 z-[105] flex w-[min(22rem,85vw)] flex-col rounded-l-xl border border-r-0 border-border bg-card shadow-[0_24px_64px_-16px_rgba(23,23,26,0.25)] transition-transform duration-300 ease-out motion-reduce:transition-none ${
         open ? 'translate-x-0' : 'pointer-events-none translate-x-full'
       }`}
-      role="listbox"
       aria-label={'Episode'}
       aria-hidden={!open}
       inert={!open}
@@ -42,8 +41,8 @@ export function EpisodeSelector({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label={'Close'}
+          className="touch-target grid place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          aria-label={'Close episodes'}
           tabIndex={open ? undefined : -1}
         >
           <X size={18} />
@@ -56,8 +55,7 @@ export function EpisodeSelector({
             <button
               key={episode.id}
               type="button"
-              role="option"
-              aria-selected={isActive}
+              aria-pressed={isActive}
               data-active={isActive}
               onClick={() => onSelect(episode)}
               tabIndex={open ? undefined : -1}
@@ -79,6 +77,6 @@ export function EpisodeSelector({
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }
