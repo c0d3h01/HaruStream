@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist } from 'next/font/google';
+import localFont from 'next/font/local';
 import { preconnect } from 'react-dom';
 import './globals.css';
 
-const geistSans = Geist({
+// Geist Latin from @fontsource-variable/geist 5.3.0 (SIL OFL 1.1).
+const geistSans = localFont({
+  src: './fonts/geist-latin.woff2',
   variable: '--font-geist-sans',
-  subsets: ['latin'],
+  weight: '100 900',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {

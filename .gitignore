@@ -29,3 +29,8 @@ result-*
 docs/superpowers
 .agents/skills/
 test-results/
+
+# Cloudflare Workers local secrets and state
+.dev.vars
+.dev.vars.*
+.wrangler/
