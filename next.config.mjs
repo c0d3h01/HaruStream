@@ -12,9 +12,7 @@ const nextConfig = {
     unoptimized: true,
   },
   async headers() {
-    // Immutable caching for /_next/static is handled by Vercel itself. Setting
-    // it here as well makes Next warn that a custom Cache-Control breaks dev
-    // behaviour, and it buys nothing.
+    // Let Next.js set caching headers for its versioned static assets.
     return [
       {
         source: '/(.*)',

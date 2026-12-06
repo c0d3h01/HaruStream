@@ -22,9 +22,6 @@ result
 result-*
 .direnv/
 
-# Deployment
-.vercel/
-
 # Agent scratch
 .omo
 .impeccable/
