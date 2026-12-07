@@ -6,6 +6,7 @@ import { imgUrl } from '@/lib/media';
 export interface MediaCardData {
   key: string;
   title: string;
+  subtitle?: string;
   href: string;
   posterUrl?: string;
   year?: string;
@@ -44,7 +45,7 @@ export function MediaCard({ card, priority = false }: MediaCardProps) {
         href={card.href}
         prefetch={priority}
         transitionTypes={['nav-forward']}
-        aria-label={card.title}
+        aria-label={card.subtitle ? `${card.title} on ${card.subtitle}` : card.title}
         className="group block min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-card ring-1 ring-border/80 shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] motion-reduce:transition-none">
@@ -82,6 +83,9 @@ export function MediaCard({ card, priority = false }: MediaCardProps) {
         <p className="truncate px-1 pt-2 text-[13px] font-semibold leading-relaxed text-foreground">
           {card.title}
         </p>
+        {card.subtitle ? (
+          <p className="truncate px-1 text-xs text-muted-foreground">{card.subtitle}</p>
+        ) : null}
       </Link>
       {card.onRemove ? (
         <button

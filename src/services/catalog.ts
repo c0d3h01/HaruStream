@@ -16,26 +16,23 @@ interface FeaturedResult {
 }
 
 /**
- * Aggregate a "featured" rail set from all registered providers by searching
- * for a broad trending query. The result is cached for 5 minutes.
- *
- * Providers that lack `getSearchPosts` are silently skipped.
+ * Aggregate each provider’s browse feed. One unavailable provider does not
+ * block the other rails. The result is cached for 5 minutes.
  */
 export async function featured(signal?: AbortSignal): Promise<FeaturedResult> {
   return cached(
     'catalog:featured',
     300_000,
     async () => {
-      const providers = listProviders().filter((p) => p.getSearchPosts);
+      const providers = listProviders().filter((p) => p.getCatalogPosts);
       if (providers.length === 0) return { rails: [] };
 
       const results = await runFanout(providers, (provider, providerSignal) =>
         callProvider({
           providerId: provider.id,
-          op: 'search',
+          op: 'catalog',
           schema: rawPostSchema.array(),
-          invoke: (p, ps) =>
-            p.getSearchPosts?.({ query: '', page: 1, signal: ps }) ?? Promise.resolve([]),
+          invoke: (p, ps) => p.getCatalogPosts?.({ signal: ps }) ?? Promise.resolve([]),
           map: (parsed, p) => mapPosts(parsed, p.id, p.name),
           signal: providerSignal,
         }),

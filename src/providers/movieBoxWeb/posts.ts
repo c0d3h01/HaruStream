@@ -33,14 +33,19 @@ function collectSubjectPreviews(value: unknown): Map<string, SubjectPreview> {
   return subjects;
 }
 
-async function fetchSearchPage(query: string, signal: AbortSignal | undefined): Promise<RawPost[]> {
-  const path = `/newWeb/searchResult?keyword=${encodeURIComponent(query.trim())}`;
+async function fetchPosts(path: string, signal?: AbortSignal): Promise<RawPost[]> {
   const response = await fetch(new URL(path, `${BASE_URL}/`).toString(), { signal });
   if (!response.ok) throw new Error(`MovieBox Web returned ${response.status}`);
 
   const html = await response.text();
   const $ = cheerio.load(html);
-  const subjects = collectSubjectPreviews(parseNuxtData(html, cheerio));
+  let data: unknown;
+  try {
+    data = parseNuxtData(html, cheerio);
+  } catch {
+    // The HTML cards are still usable if the hydration payload changes.
+  }
+  const subjects = collectSubjectPreviews(data);
   const posts: RawPost[] = [];
   const seen = new Set<string>();
 
@@ -71,6 +76,16 @@ async function fetchSearchPage(query: string, signal: AbortSignal | undefined): 
       image: image.attr('data-src') || subject?.coverUrl || image.attr('src') || '',
     });
   });
+  if (posts.length) return posts;
+  for (const [detailPath, subject] of subjects) {
+    if (subject.title && /^[^/?#]+$/.test(detailPath)) {
+      posts.push({
+        title: subject.title,
+        link: `/moviesDetail/${detailPath}`,
+        image: subject.coverUrl ?? '',
+      });
+    }
+  }
   return posts;
 }
 
@@ -84,5 +99,9 @@ export const getSearchPosts = async ({
   signal?: AbortSignal;
 }): Promise<RawPost[]> => {
   if (page > 1 || !query.trim()) return [];
-  return fetchSearchPage(query, signal);
+  return fetchPosts(`/newWeb/searchResult?keyword=${encodeURIComponent(query.trim())}`, signal);
 };
+
+export function getCatalogPosts({ signal }: { signal?: AbortSignal }): Promise<RawPost[]> {
+  return fetchPosts('/', signal);
+}

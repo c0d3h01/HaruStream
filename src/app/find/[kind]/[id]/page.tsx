@@ -32,7 +32,7 @@ export default async function FindPage({ params }: Props) {
     return (
       <Shell>
         <DirectionalTransition>
-          <ConfigNotice error={error} />
+          <ConfigNotice />
         </DirectionalTransition>
       </Shell>
     );

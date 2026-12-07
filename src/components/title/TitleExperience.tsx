@@ -14,7 +14,7 @@ interface TitleExperienceProps {
 
 function TitleExperience({ item, related = [] }: TitleExperienceProps) {
   const router = useRouter();
-  const hasPlayableItem = item.groups.some((group) => group.items.length > 0);
+  const hasPlayableItem = item.groups.some((group) => group.items.length > 0 || Boolean(group.ref));
 
   const handlePlay = useCallback(() => {
     router.push(`/watch/${encodeURIComponent(item.providerId)}/${encodeBase64Url(item.ref)}`, {

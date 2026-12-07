@@ -5,6 +5,10 @@ import { AppError } from '@/lib/errors';
 
 const API_BASE = 'https://api.themoviedb.org/3';
 
+export function isTmdbConfigured(): boolean {
+  return Boolean(process.env.TMDB_API_KEY?.trim());
+}
+
 function tmdbApiKey(): string {
   const key = process.env.TMDB_API_KEY?.trim();
   if (!key) throw new AppError('CONFIG', 'TMDB_API_KEY is not configured');

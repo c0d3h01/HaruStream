@@ -7,7 +7,7 @@ import { MediaCard } from '@/components/ui/MediaCard';
 import { titleHref } from '@/lib/routes';
 import { useLibrary, useSettings } from '@/lib/storage';
 
-export function LibraryView() {
+export function LibraryView({ useTmdb }: { useTmdb: boolean }) {
   const { settings } = useSettings();
   const tmdbLibrary = useLibrary('tmdb');
   const movieBoxLibrary = useLibrary('movieBoxWeb');
@@ -74,14 +74,21 @@ export function LibraryView() {
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
           {items.map((item) => {
             const tmdb =
-              item.tmdbKind && item.tmdbId ? { kind: item.tmdbKind, id: item.tmdbId } : null;
+              useTmdb && item.tmdbKind && item.tmdbId
+                ? { kind: item.tmdbKind, id: item.tmdbId }
+                : null;
+            const href = tmdb
+              ? `/${tmdb.kind}/${tmdb.id}`
+              : item.providerId === 'tmdb'
+                ? `/search?q=${encodeURIComponent(item.displayTitle)}`
+                : titleHref(item.providerId, item.ref);
             return (
               <MediaCard
                 key={item.id}
                 card={{
                   key: item.id,
                   title: item.displayTitle,
-                  href: tmdb ? `/${tmdb.kind}/${tmdb.id}` : titleHref(item.providerId, item.ref),
+                  href,
                   posterUrl: (tmdb ? item.tmdbPoster : undefined) ?? item.posterUrl,
                 }}
               />

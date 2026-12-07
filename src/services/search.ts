@@ -35,7 +35,8 @@ export async function search(
     `search:*:${query}:${page}`,
     30_000,
     async () => {
-      const results = await runFanout(listProviders(), (provider, providerSignal) =>
+      const providers = listProviders().filter((provider) => provider.getSearchPosts);
+      const results = await runFanout(providers, (provider, providerSignal) =>
         callProvider({
           providerId: provider.id,
           op: 'search',
@@ -45,13 +46,10 @@ export async function search(
           signal: providerSignal,
         }),
       );
-      const merged: SearchResult[] = [];
-      for (const result of results) {
-        for (const item of result.value ?? []) {
-          merged.push(item);
-        }
+      if (results.length && results.every((result) => result.error)) {
+        throw new ProviderError('The search providers are unavailable');
       }
-      return merged;
+      return results.flatMap((result) => result.value ?? []);
     },
     signal,
   );

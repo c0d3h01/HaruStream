@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { SubtitleFormat } from '@/lib/streaming/types';
 import type { RawEpisodeLink, RawInfo, RawPost, RawStream } from '@/providers/_shared';
+import { providerUrls } from '@/providers/urls';
 import type { Episode, Media, MediaGroup, SearchResult, StreamFormat } from '@/types/media';
 
 function stableId(value: string): string {
@@ -23,6 +24,16 @@ export function displayTitle(rawTitle: string): string {
   return title.replace(/\s{2,}/g, ' ').trim() || rawTitle.trim();
 }
 
+function providerArtwork(value: string | undefined, providerId: string): string | undefined {
+  if (!value?.trim()) return undefined;
+  try {
+    const url = new URL(value, providerUrls[providerId]?.url);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function mapPosts(raw: RawPost[], providerId: string, providerName: string): SearchResult[] {
   return raw.map((post) => ({
     id: idFor(providerId, post.link),
@@ -30,7 +41,7 @@ export function mapPosts(raw: RawPost[], providerId: string, providerName: strin
     providerName,
     title: post.title,
     displayTitle: displayTitle(post.title),
-    posterUrl: post.image || undefined,
+    posterUrl: providerArtwork(post.image, providerId),
     ref: post.link,
   }));
 }
@@ -57,7 +68,7 @@ export function toMedia(raw: RawInfo, providerId: string, ref: string): Media {
     title: raw.title,
     displayTitle: displayTitle(raw.title),
     kind: raw.type.toLowerCase() === 'series' ? 'series' : 'movie',
-    posterUrl: raw.image || raw.poster || undefined,
+    posterUrl: providerArtwork(raw.image || raw.poster, providerId),
     synopsis: raw.synopsis || '',
     imdbId: raw.imdbId || undefined,
     rating: raw.rating || undefined,

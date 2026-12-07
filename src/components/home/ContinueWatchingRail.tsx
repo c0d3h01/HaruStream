@@ -7,7 +7,7 @@ import { MediaCard } from '@/components/ui/MediaCard';
 import { watchHref } from '@/lib/routes';
 import { useProgress } from '@/lib/storage';
 
-export function ContinueWatchingRail() {
+export function ContinueWatchingRail({ useTmdb }: { useTmdb: boolean }) {
   const movieBoxProgress = useProgress('movieBoxWeb');
   const anikotoProgress = useProgress('anikoto');
   const scopes = [
@@ -97,7 +97,9 @@ export function ContinueWatchingRail() {
           const { provider } = item;
           const percentage = item.duration ? Math.round((item.position / item.duration) * 100) : 0;
           const tmdb =
-            item.tmdbKind && item.tmdbId ? { kind: item.tmdbKind, id: item.tmdbId } : null;
+            useTmdb && item.tmdbKind && item.tmdbId
+              ? { kind: item.tmdbKind, id: item.tmdbId }
+              : null;
           const href = tmdb
             ? `/${tmdb.kind}/${tmdb.id}`
             : watchHref(provider, item.ref, item.episodeRef || undefined);
@@ -112,7 +114,9 @@ export function ContinueWatchingRail() {
                   key: `${provider}:${item.ref}:${item.episodeRef}`,
                   title: item.tmdbTitle ?? item.title ?? 'Untitled',
                   href,
-                  posterUrl: (tmdb ? item.tmdbPoster : undefined) ?? item.poster,
+                  posterUrl: tmdb
+                    ? (item.tmdbPoster ?? item.poster)
+                    : (item.poster ?? item.tmdbPoster),
                   progress: percentage,
                   onRemove: () => {
                     startTransition(() => {

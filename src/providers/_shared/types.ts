@@ -38,6 +38,7 @@ export type RawEpisodeLink = z.input<typeof rawEpisodeSchema>;
 export interface ProviderModule {
   readonly id: string;
   readonly name: string;
+  getCatalogPosts?(args: { signal?: AbortSignal }): Promise<RawPost[]>;
   getSearchPosts?(args: { query: string; page: number; signal?: AbortSignal }): Promise<RawPost[]>;
   getMeta(args: { link: string; signal?: AbortSignal }): Promise<RawInfo>;
   getEpisodes?(args: { url: string; signal?: AbortSignal }): Promise<RawEpisodeLink[]>;

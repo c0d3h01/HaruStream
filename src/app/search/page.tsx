@@ -1,24 +1,36 @@
 import { Suspense, ViewTransition } from 'react';
 import { Shell } from '@/components/layout/Shell';
 import { SearchBox } from '@/components/search/SearchBox';
-import { TmdbSearchResults } from '@/components/tmdb/TmdbSearchResults';
+import { SearchResults } from '@/components/search/SearchResults';
 import { DirectionalTransition } from '@/components/transitions/DirectionalTransition';
-import { ConfigNotice } from '@/components/ui/ConfigNotice';
-import { asAppError } from '@/lib/errors';
-import { search } from '@/tmdb/catalog';
+import { providerCard, tmdbCard } from '@/lib/catalog-cards';
+import { search as searchProviders } from '@/services/search';
+import { search as searchTmdb } from '@/tmdb/catalog';
+import { isTmdbConfigured } from '@/tmdb/client';
 
 export const dynamic = 'force-dynamic';
 
 type Props = { searchParams: Promise<{ q?: string }> };
 
 async function Results({ query }: { query: string }) {
-  try {
-    const cards = query ? await search(query) : [];
-    return <TmdbSearchResults query={query} cards={cards} />;
-  } catch (error) {
-    if (asAppError(error).code === 'CONFIG') return <ConfigNotice />;
-    throw error;
+  if (!query) return null;
+
+  if (isTmdbConfigured()) {
+    const cards = await searchTmdb(query).catch(() => []);
+    if (cards.length) return <SearchResults query={query} cards={cards.map(tmdbCard)} />;
   }
+
+  const results = await searchProviders(query).catch(() => null);
+  return (
+    <SearchResults
+      query={query}
+      cards={(results ?? []).map((item) => ({
+        ...providerCard(item),
+        subtitle: item.providerName,
+      }))}
+      unavailable={results === null}
+    />
+  );
 }
 
 function SearchSkeleton() {
