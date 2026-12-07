@@ -177,6 +177,11 @@ export function Controls({
   );
 
   const isPlaying = status === 'playing';
+  const playedPercent = Math.min((current / (duration || 1)) * 100, 100);
+  const bufferedPercent = Math.min(
+    Math.max(playedPercent, (buffered / (duration || 1)) * 100),
+    100,
+  );
 
   return (
     <div className="pointer-events-none absolute inset-0">
@@ -189,17 +194,17 @@ export function Controls({
           value={Math.min(current, duration || 0)}
           onChange={(event) => seek(Number(event.target.value))}
           aria-label={'Seek'}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/20 accent-white"
+          className="player-seek h-1.5 w-full cursor-pointer appearance-none rounded-full bg-input"
           style={{
-            backgroundImage: `linear-gradient(to right, white ${((current / (duration || 1)) * 100).toFixed(2)}%, rgba(255,255,255,0.35) ${((buffered / (duration || 1)) * 100).toFixed(2)}%, rgba(255,255,255,0.15) ${((buffered / (duration || 1)) * 100).toFixed(2)}%)`,
+            backgroundImage: `linear-gradient(to right, var(--primary) ${playedPercent}%, var(--muted-foreground) ${playedPercent}% ${bufferedPercent}%, var(--input) ${bufferedPercent}%)`,
           }}
         />
-        <div className="flex items-center gap-3 text-white">
+        <div className="flex items-center gap-3 text-foreground">
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
-            className="rounded-full p-2 transition-colors hover:bg-white/10"
+            className="rounded-full bg-primary p-2 text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             {isPlaying ? (
               <Pause size={20} className="fill-current" />
@@ -245,7 +250,7 @@ export function Controls({
             value={muted ? 0 : volume}
             onChange={(event) => changeVolume(Number(event.target.value))}
             aria-label={'Volume'}
-            className="hidden h-1 w-20 cursor-pointer appearance-none rounded-full bg-white/25 accent-white sm:block"
+            className="hidden h-4 w-20 cursor-pointer accent-primary sm:block"
           />
 
           <span className="tabular-nums text-xs font-medium text-white/80">
@@ -258,7 +263,7 @@ export function Controls({
               onClick={toggleCaptions}
               aria-pressed={captionsOn}
               aria-label={'Subtitles'}
-              className={`rounded-full p-2 transition-colors hover:bg-white/10 ${captionsOn ? 'text-white' : 'text-white/50'}`}
+              className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-white/10 aria-pressed:text-accent-foreground"
             >
               <Captions size={18} />
             </button>
@@ -282,7 +287,7 @@ export function Controls({
                 onClick={onToggleEpisodes}
                 aria-expanded={episodesOpen}
                 aria-label={'Episode'}
-                className={`rounded-full p-2 transition-colors hover:bg-white/10 ${episodesOpen ? 'text-white' : 'text-white/70'}`}
+                className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-white/10 aria-expanded:bg-accent aria-expanded:text-accent-foreground"
               >
                 <Layers size={18} />
               </button>
@@ -293,7 +298,7 @@ export function Controls({
                 onClick={onToggleSources}
                 aria-expanded={sourcesOpen}
                 aria-label={'Source'}
-                className={`rounded-full p-2 transition-colors hover:bg-white/10 ${sourcesOpen ? 'text-white' : 'text-white/70'}`}
+                className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-white/10 aria-expanded:bg-accent aria-expanded:text-accent-foreground"
               >
                 <Server size={18} />
               </button>

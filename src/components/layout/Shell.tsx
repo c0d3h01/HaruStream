@@ -15,7 +15,7 @@ export function Shell({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <div className="min-h-screen w-full overflow-x-clip bg-background">
+      <div className="min-h-screen w-full overflow-x-clip">
         <header
           className="site-header sticky top-0 z-40"
           style={{ viewTransitionName: 'site-header' }}
@@ -23,17 +23,18 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="content-gutter flex h-14 items-center gap-4 sm:h-16 lg:gap-6">
             <Link
               href="/"
+              aria-label="HaruStream home"
               className="group inline-flex shrink-0 items-center gap-2.5 rounded-md transition-transform duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Image
-                src="/favicon/icon.png"
-                alt="HaruStream home"
+                src="/favicon/icon.svg"
+                alt=""
                 width={32}
                 height={32}
-                className="size-8 rounded-full transition duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105 group-active:scale-95"
+                className="size-8 shrink-0 transition duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105 group-active:scale-95"
               />
-              <span className="text-[1.05rem] font-bold tracking-[-0.05em] sm:text-xl">
-                haru<span className="text-primary">stream</span>
+              <span className="text-[1.05rem] leading-none font-bold tracking-[-0.04em] sm:text-xl">
+                HaruStream
               </span>
             </Link>
 

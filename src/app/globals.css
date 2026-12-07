@@ -12,7 +12,9 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-primary: var(--primary);
+  --color-chrome: var(--chrome);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-foreground: var(--foreground);
@@ -51,42 +53,37 @@
   --font-heading: var(--font-anton);
 }
 
-/* Encoded monochrome — near-black viewing room, encode-gray surfaces, hairline
-   borders, one OSD-gold accent. Flattened encode world; the grain utility and
-   hero overlays carry the film surface. */
 :root {
   color-scheme: dark;
   --radius: 0.625rem;
 
-  /* Encode void — cool near-black, not pure #000. */
-  --background: #0b0c0f;
-  --foreground: #ececf1;
+  /* The logo supplies the card charcoal, the border, and the primary amber. */
+  --background: #0f1013;
+  --chrome: #131419;
+  --card: #17191e;
+  --muted: #1e2026;
+  --secondary: #25272e;
+  --border: #343039;
+  --input: #79727e;
 
-  --card: #131417;
-  --card-foreground: #ececf1;
+  --foreground: #f2efe9;
+  --card-foreground: var(--foreground);
+  --secondary-foreground: #ddd7cf;
+  --muted-foreground: #aaa6ad;
 
-  /* OSD gold — the encode spec accent. Gold buttons take near-black ink. */
   --primary: #e6b34c;
-  --primary-foreground: #0b0c0f;
+  --primary-hover: #f0c469;
+  --primary-foreground: #18130c;
+  --accent: #302619;
+  --accent-foreground: #f4cc7e;
+  --ring: var(--primary);
 
-  --secondary: #1c1e23;
-  --secondary-foreground: #d9dae0;
-  --muted: #17181d;
-  --muted-foreground: #8b8e98;
-
-  --accent: #1e2026;
-  --accent-foreground: #ececf1;
-
-  --destructive: #c0392f;
-
-  --border: #26282f;
-  --input: #2e3038;
-  --ring: #e6b34c;
+  --destructive: #ff8a7e;
 
   /* Encode chips — dark chip backgrounds with bright legible text on them.
      Pair bg + fg tokens only (dark chip, bright label). */
   --pastel-red: #2e1415;
-  --pastel-red-fg: #ff8a7e;
+  --pastel-red-fg: var(--destructive);
   --pastel-green: #14241b;
   --pastel-green-fg: #86e0a8;
 }
@@ -124,29 +121,16 @@
     @apply bg-background text-foreground;
     max-width: 100%;
     overflow-x: clip;
-    background-image:
-      radial-gradient(
-        circle at 78% -10%,
-        color-mix(in oklch, var(--primary) 7%, transparent),
-        transparent 36rem
-      ),
-      radial-gradient(
-        circle at 8% 110%,
-        color-mix(in oklch, var(--primary) 4%, transparent),
-        transparent 28rem
-      ),
-      linear-gradient(
-        180deg,
-        color-mix(in oklch, var(--background) 97%, var(--primary)),
-        var(--background) 30rem
-      );
-    /* Background scrolls with content — fixed backgrounds re-rasterize on
-       every scroll frame in Chrome/Android, tanking frame rate. */
+    background-image: radial-gradient(
+      ellipse 65rem 35rem at 15% 0,
+      color-mix(in oklch, var(--background) 55%, var(--accent)),
+      var(--background)
+    );
     -webkit-tap-highlight-color: transparent;
   }
   ::selection {
-    background: color-mix(in oklch, var(--primary) 14%, transparent);
-    color: var(--foreground);
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
   /* Global overflow guards — long titles/URLs must wrap, media must never
      force a horizontal scrollbar. Page shells still own their gutters. */
@@ -193,27 +177,26 @@
     }
   }
 
-  /* ── Sticky site header (subtle navbar blur only — flattened to
-     hairline + solid tint under reduced-transparency). */
+  .site-header,
+  .site-dock {
+    background: color-mix(in oklch, var(--chrome) 94%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
   .site-header {
-    background: color-mix(in oklch, var(--background) 84%, transparent);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
   }
   @media (prefers-reduced-transparency: reduce) {
-    .site-header {
+    .site-header,
+    .site-dock {
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-      background: var(--background);
+      background: var(--chrome);
     }
   }
 
-  /* ── Player video chrome ───────────────────────────────────────
-     The video viewport is always dark (video-overflow convention) even
-     on the light editorial surface; chrome floats over the picture. */
   .video-chrome {
-    background: rgba(12, 12, 14, 0.55);
+    background: color-mix(in oklch, var(--chrome) 90%, transparent);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
   }
@@ -221,8 +204,14 @@
     .video-chrome {
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-      background: rgba(12, 12, 14, 0.92);
+      background: var(--chrome);
     }
+  }
+  .player-seek::-webkit-slider-thumb {
+    @apply size-3.5 appearance-none rounded-full bg-primary;
+  }
+  .player-seek::-moz-range-thumb {
+    @apply size-3.5 rounded-full border-0 bg-primary;
   }
 
   /* Hide scrollbar inside horizontal rail scrollers. */
@@ -291,6 +280,12 @@
   .backdrop-fade-b {
     -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent);
     mask-image: linear-gradient(to bottom, black 62%, transparent);
+  }
+  .backdrop-fade-b::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--background), transparent 65%);
   }
 }
 

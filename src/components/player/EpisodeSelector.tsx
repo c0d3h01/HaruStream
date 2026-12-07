@@ -63,7 +63,7 @@ export function EpisodeSelector({
               tabIndex={open ? undefined : -1}
               className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
                 isActive
-                  ? 'bg-muted text-foreground'
+                  ? 'bg-accent text-accent-foreground'
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
               }`}
             >

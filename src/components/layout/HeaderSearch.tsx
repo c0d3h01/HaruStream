@@ -30,7 +30,7 @@ export function HeaderSearch() {
           placeholder={'Search titles…'}
           autoComplete="off"
           enterKeyHint="search"
-          className="h-10 w-full rounded-lg border border-border bg-card pr-4 pl-10 text-sm outline-none transition-all duration-200 placeholder:text-muted-foreground hover:border-input focus:border-ring focus:ring-2 focus:ring-ring/15 [&::-webkit-search-cancel-button]:hidden"
+          className="h-10 w-full rounded-lg border border-input bg-card pr-4 pl-10 text-sm outline-none transition-all duration-200 placeholder:text-muted-foreground hover:bg-muted focus:border-ring focus:ring-2 focus:ring-ring/15 [&::-webkit-search-cancel-button]:hidden"
         />
       </form>
     </search>

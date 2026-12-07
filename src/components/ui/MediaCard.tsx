@@ -47,7 +47,7 @@ export function MediaCard({ card, priority = false }: MediaCardProps) {
         aria-label={card.title}
         className="group block min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-card shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] motion-reduce:transition-none">
+        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-card ring-1 ring-border/80 shadow-[0_2px_8px_rgba(0,0,0,0.4)] transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] motion-reduce:transition-none">
           {posterImage}
           {card.year || rating > 0 ? (
             <div className="absolute inset-x-0 bottom-0 translate-y-1 bg-linear-to-t from-black/85 via-black/40 to-transparent px-2.5 pt-8 pb-2 opacity-0 transition duration-300 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:translate-y-0 motion-reduce:transition-none [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100">
@@ -66,7 +66,7 @@ export function MediaCard({ card, priority = false }: MediaCardProps) {
             className="pointer-events-none absolute inset-0 grid scale-90 place-items-center opacity-0 transition duration-300 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:scale-100 motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-100 [@media(hover:hover)]:group-hover:opacity-100"
             aria-hidden="true"
           >
-            <span className="grid size-11 place-items-center rounded-full bg-white text-black">
+            <span className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground">
               <Play className="size-4.5 fill-current" />
             </span>
           </span>

@@ -18,7 +18,7 @@ export function SiteNav() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/92 backdrop-blur-md md:hidden"
+      className="site-dock fixed inset-x-0 bottom-0 z-40 border-t border-border md:hidden"
       style={{ viewTransitionName: 'site-dock' }}
     >
       <ul className="mx-auto flex h-16 max-w-lg items-stretch justify-around px-2 pb-[env(safe-area-inset-bottom)]">
@@ -33,10 +33,18 @@ export function SiteNav() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-md transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
-                  active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+                  active ? 'text-accent-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                <Icon className="size-5.5" aria-hidden="true" />
+                <span
+                  className={cn(
+                    'grid h-7 w-12 place-items-center rounded-lg',
+                    active && 'bg-accent',
+                  )}
+                  aria-hidden="true"
+                >
+                  <Icon className="size-5" />
+                </span>
                 <span className="text-[11px] font-medium">{label}</span>
               </Link>
             </li>

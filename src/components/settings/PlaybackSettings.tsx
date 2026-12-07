@@ -5,8 +5,8 @@ type PlaybackSettingsProps = {
 
 export function PlaybackSettings({ autoAdvance, onAutoAdvanceChange }: PlaybackSettingsProps) {
   return (
-    <div className="border-b border-border pb-6">
-      <p className="pt-7 font-mono text-xs font-medium tracking-[0.22em] text-muted-foreground uppercase">
+    <div className="p-5 sm:p-6">
+      <p className="font-mono text-xs font-medium tracking-[0.22em] text-accent-foreground uppercase">
         {'Playback'}
       </p>
       <label className="mt-3 flex cursor-pointer items-start justify-between gap-6">

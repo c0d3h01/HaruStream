@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils';
 
 const variants: Record<string, string> = {
   default:
-    'bg-primary text-primary-foreground hover:bg-primary/90 active:scale-[0.98] aria-expanded:bg-primary/90',
+    'bg-primary text-primary-foreground hover:bg-primary-hover active:scale-[0.98] aria-expanded:bg-primary-hover',
   outline:
-    'border-border bg-background text-foreground hover:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground',
+    'border-border bg-secondary text-secondary-foreground hover:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground',
   ghost: 'text-foreground hover:bg-muted aria-expanded:bg-muted aria-expanded:text-foreground',
 };
 

@@ -8,7 +8,7 @@ export function SettingsView() {
   const { settings, update } = useSettings();
   return (
     <section className="content-gutter pt-10 sm:pt-14">
-      <div className="border-b border-border pb-8">
+      <div className="pb-8">
         <p className="font-mono text-xs font-medium tracking-[0.22em] text-muted-foreground uppercase">
           {'Preferences'}
         </p>
@@ -17,14 +17,16 @@ export function SettingsView() {
           {'These preferences stay in your browser. Nothing here is sent to a server.'}
         </p>
       </div>
-      <PlaybackSettings
-        autoAdvance={settings.autoAdvance}
-        onAutoAdvanceChange={(enabled) => update({ autoAdvance: enabled })}
-      />
-      <ProviderSettings
-        provider={settings.provider || ''}
-        onProviderChange={(provider) => update({ provider })}
-      />
+      <div className="max-w-3xl divide-y divide-border rounded-xl border border-border bg-card text-card-foreground">
+        <PlaybackSettings
+          autoAdvance={settings.autoAdvance}
+          onAutoAdvanceChange={(enabled) => update({ autoAdvance: enabled })}
+        />
+        <ProviderSettings
+          provider={settings.provider || ''}
+          onProviderChange={(provider) => update({ provider })}
+        />
+      </div>
     </section>
   );
 }

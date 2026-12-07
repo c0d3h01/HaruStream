@@ -61,7 +61,7 @@ export function SearchBox({ initialQuery }: { initialQuery: string }) {
           autoComplete="off"
           maxLength={200}
           enterKeyHint="search"
-          className="h-14 w-full rounded-lg border border-border bg-card pr-12 pl-12 text-base outline-none transition-all duration-200 placeholder:text-muted-foreground hover:border-input focus:border-input focus:ring-2 focus:ring-ring/25 [&::-webkit-search-cancel-button]:hidden"
+          className="h-14 w-full rounded-lg border border-input bg-card pr-12 pl-12 text-base outline-none transition-all duration-200 placeholder:text-muted-foreground hover:bg-muted focus:border-ring focus:ring-2 focus:ring-ring/25 [&::-webkit-search-cancel-button]:hidden"
         />
         {query ? (
           <button

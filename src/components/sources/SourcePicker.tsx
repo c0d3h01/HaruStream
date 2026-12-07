@@ -119,7 +119,7 @@ export function SourcePicker({
         }}
         onMouseEnter={load}
         onFocus={load}
-        className={`h-12 gap-2.5 rounded-lg bg-primary px-6 text-[0.95rem] font-semibold text-primary-foreground transition-all duration-300 active:scale-[0.98] ${className ?? ''}`}
+        className={`h-12 gap-2.5 rounded-lg px-6 text-[0.95rem] font-semibold transition-all duration-300 active:scale-[0.98] ${className ?? ''}`}
       >
         <Play className="size-4 fill-current" aria-hidden="true" />
         {'Watch'}

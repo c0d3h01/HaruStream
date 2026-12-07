@@ -57,20 +57,20 @@ export function SourceSelector({
               tabIndex={open ? undefined : -1}
               className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
                 isActive
-                  ? 'bg-muted text-foreground'
+                  ? 'bg-accent text-accent-foreground'
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
               }`}
             >
               <span
                 className={`flex h-8 w-8 flex-none items-center justify-center rounded-md ${
-                  isActive ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                  failed
+                    ? 'bg-pastel-red text-pastel-red-fg'
+                    : isActive
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted text-muted-foreground'
                 }`}
               >
-                {failed ? (
-                  <AlertTriangle size={14} className="text-pastel-red-fg" />
-                ) : (
-                  <Server size={14} />
-                )}
+                {failed ? <AlertTriangle size={14} /> : <Server size={14} />}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">{variant.label}</div>
@@ -83,9 +83,7 @@ export function SourceSelector({
                   {failed ? <span className="text-pastel-red-fg">failed earlier</span> : null}
                 </div>
               </div>
-              {isActive ? (
-                <div className="h-2 w-2 flex-none rounded-full bg-pastel-green-fg" />
-              ) : null}
+              {isActive ? <div className="h-2 w-2 flex-none rounded-full bg-primary" /> : null}
             </button>
           );
         })}

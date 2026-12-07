@@ -14,7 +14,7 @@ const navLinks = [
 export function NavLinks() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Primary" className="hidden items-center gap-5 md:flex">
+    <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
       {navLinks.map(({ href, label }) => {
         const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
         return (
@@ -23,10 +23,10 @@ export function NavLinks() {
             href={href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'border-b-2 pb-0.5 text-sm font-medium transition-colors',
+              'rounded-md px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors lg:px-3',
               active
-                ? 'border-primary text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
+                ? 'bg-accent text-accent-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )}
           >
             {label}

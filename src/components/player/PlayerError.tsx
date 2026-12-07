@@ -39,14 +39,14 @@ export function PlayerError({
       role="alert"
     >
       <div className="max-w-sm">
-        <AlertTriangle className="mx-auto size-8 text-primary" aria-hidden="true" />
+        <AlertTriangle className="mx-auto size-8 text-destructive" aria-hidden="true" />
         <p className="mt-4 text-lg font-semibold">{heading}</p>
         <p className="mt-2 text-sm text-white/70">{error.message}</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={onRetry}
-            className="touch-target inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black transition-transform duration-150 hover:scale-[1.03] active:scale-95"
+            className="touch-target inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition duration-150 hover:scale-[1.03] hover:bg-primary-hover active:scale-95"
           >
             <RotateCcw size={16} aria-hidden="true" />
             {'Try again'}

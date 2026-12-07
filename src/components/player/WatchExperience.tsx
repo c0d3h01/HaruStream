@@ -57,7 +57,7 @@ export function WatchExperience({
       >
         <div className="flex flex-col items-center gap-4">
           <div
-            className="size-10 animate-spin rounded-full border-2 border-white/20 border-t-white sm:size-12"
+            className="size-10 animate-spin rounded-full border-2 border-white/20 border-t-primary sm:size-12"
             aria-hidden="true"
           />
           <span>{'Finding a playable source…'}</span>
@@ -80,7 +80,7 @@ export function WatchExperience({
             <button
               type="button"
               onClick={session.retry}
-              className="touch-target rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black transition-transform duration-150 hover:scale-[1.03] active:scale-95"
+              className="touch-target rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition duration-150 hover:scale-[1.03] hover:bg-primary-hover active:scale-95"
             >
               {'Try again'}
             </button>
