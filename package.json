@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:preview": "opennextjs-cloudflare build --config wrangler.preview.jsonc",
+    "deploy:preview": "wrangler preview --config wrangler.preview.jsonc",
     "start": "next start",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
@@ -20,13 +22,14 @@
     "hls.js": "^1.7.1",
     "hono": "^4.13.12",
     "lucide-react": "^1.33.0",
-    "next": "16.4.0",
+    "next": "16.4.6",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "zod": "^3.25.76"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.10",
+    "@opennextjs/cloudflare": "1.20.20",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.13.3",
@@ -35,6 +38,7 @@
     "postcss": "^8.5.26",
     "tailwindcss": "^4.3.3",
     "typescript": "5.7.3",
-    "vitest": "^5.0.1"
+    "vitest": "^5.0.1",
+    "wrangler": "4.171.0"
   }
 }

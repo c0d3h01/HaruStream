@@ -24,6 +24,7 @@ result-*
 
 # Deployment
 .vercel/
+.wrangler/
 
 # Agent scratch
 .omo
